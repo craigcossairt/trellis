@@ -179,16 +179,19 @@ jobs:
           #
           # Fixture ledger, measured 2026-12-08: each fixture planted one change
           # in a sandbox copy of this tree (diff read), and the step's exit code
-          # and its only annotation matched the prediction in all 22:
+          # and its only annotation matched the prediction in all 24:
           #   baseline; same text quoted; plain 1024 chars; body 500 lines;
           #   quoted 1024 + a trailing "# why" comment; quoted 1024 holding an
           #   escaped \" (1025 raw); two blank lines closing the frontmatter
           #   before a 500-line body -> 0 (the last three each failed on the
           #   version before, which counted to the last character and billed
           #   the blank lines to the body)
-          #   plain " #"; value starting "#"; " #" on a continuation line
+          #   plain " #"; value starting "#"; " #" on a continuation line;
+          #   "#" opening a line after a blank line
           #     -> 1, the comment error
-          #   plain ": "                       -> 1, the strict-parser error
+          #   plain ": "; "Run:", a blank line, then "tests"
+          #     -> 1, the strict-parser error (the after-a-blank-line cases
+          #     each passed on the version that checked the newline fold)
           #   plain 1025; quoted 1030; two plain lines folding to 1025;
           #   600 + blank line + indented 600 (1201; before this was read
           #   past the blank, it passed with no annotation);
@@ -250,12 +253,16 @@ jobs:
                     print n
                   }') ;;
               *)
-                case "$joined" in
+                # The syntax checks read every line break as a space: a ": "
+                # or " #" split across a blank line is still one to YAML, and
+                # the newlines kept above for the length would hide it.
+                local syn=${joined//$'\n'/ }
+                case "$syn" in
                   \#*|*' #'*)
                     echo "::error file=$f::unquoted ' #' in description starts a YAML comment and drops the rest; put the description in quotes"
                     fail=1 ;;
                 esac
-                case "$joined" in
+                case "$syn" in
                   *': '*)
                     echo "::error file=$f::unquoted ': ' in description makes a strict YAML parser refuse the file; put the description in quotes"
                     fail=1 ;;
