@@ -139,8 +139,8 @@ is level 1 and a mutated run is level 4.
 - For UI bugs: write a UI/widget/component test that reproduces the issue before fixing
 - A flaky test gets a root cause first. If the cause is in the test, fix the test or delete it,
   with the reason written where the project tracks work. If the cause is in the code (a real
-  race), fix the code; the old test may then be deleted only once it, made reliable, or a
-  replacement test covers that race. Never skip it, add a sleep, or retry it until it
+  race), fix the code and keep a reliable test of that race: the old test made reliable stays,
+  and it may be deleted only when a replacement test covers the race instead. Never skip it, add a sleep, or retry it until it
   passes: each of those turns a real intermittent bug into a green check. If a skip is truly
   needed while the cause is found, the line says why and names the ticket that removes it
 - A parser, validator or serializer also gets a property test beside its example tests. Shape
