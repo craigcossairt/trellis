@@ -13,6 +13,15 @@ whole subcommand), so they pin our reading of the docs, not Claude Code's own
 matcher. To prove a rule live, ask a scratch session to run the command and
 watch it refused.
 
+Known limits. The git rules cover `git <sub>` and `git -C <dir> <sub>` only.
+Other globals before the subcommand (`git -c k=v push`, `--git-dir`,
+`--work-tree`, `--no-pager`), an alias, and a config write that changes push
+behavior (`git config remote.origin.mirror true`, `git remote add --mirror`)
+all pass these rules, as does a script that runs git itself. Treat the list as
+a guard against an agent's ordinary mistakes, not against a determined one:
+branch protection on the server (no force push, no deletion) is the control
+that holds.
+
 A project that removes the deny list on purpose deletes this suite and its CI
 step in the same change, so the removal is visible in review.
 """
