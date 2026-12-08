@@ -15,7 +15,9 @@ consider them necessary.
    have you build, search for a public repository that already does it. List each one you find
    with its license and last activity, and give a verdict: adopt (use it as is), graft (copy the
    idea or the code, with its license respected) or pass, with the reason. "Nothing found,
-   searched X and Y" is a valid answer; leaving the search out is not.
+   searched X and Y" is a valid answer; leaving the search out is not. If the interview below
+   adds a tool or service that was not in the first description, search for it too before you
+   write the PRD.
 
 3. Interview the user relentlessly about every aspect of this plan until you reach a shared
    understanding. Walk down each branch of the design tree, resolving dependencies between

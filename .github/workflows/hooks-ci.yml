@@ -179,21 +179,27 @@ jobs:
           #
           # Fixture ledger, measured 2026-12-08: each fixture planted one change
           # in a sandbox copy of this tree (diff read), and the step's exit code
-          # and its only annotation matched the prediction in all 13:
+          # and its only annotation matched the prediction in all 15:
           #   baseline; same text quoted; plain 1024 chars; body 500 lines -> 0
           #   plain " #"; value starting "#"; " #" on a continuation line
           #     -> 1, the comment error
           #   plain ": "                       -> 1, the strict-parser error
-          #   plain 1025; quoted 1030; two plain lines folding to 1025
+          #   plain 1025; quoted 1030; two plain lines folding to 1025;
+          #   600 + blank line + indented 600 (1201; before this was read
+          #   past the blank, it passed with no annotation)
           #     -> 1, the length error with that count
+          #   short value, blank line, next key -> 0, no annotation
           #   block scalar                     -> 0, the not-measured warning
           #   body 501 lines                   -> 1, the body-length error
           check_description() {
             local f="$1" fm="$2" desc first joined
             # The key line's value, then any more-indented lines that continue
             # it. A flag rather than an early exit: the reader drains its input.
+            # A blank line does not end the value (YAML folds it into the
+            # scalar), so a continuation after one is still measured.
             desc=$(printf '%s\n' "$fm" | awk '
               st == 1 && /^[[:space:]]+[^[:space:]]/ { print; next }
+              st == 1 && /^[[:space:]]*$/ { next }
               st == 1 { st = 2 }
               st == 0 && /^description:/ { st = 1; sub(/^description:[[:space:]]*/, ""); print }')
             first=${desc%%$'\n'*}
