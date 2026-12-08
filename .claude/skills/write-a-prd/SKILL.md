@@ -15,9 +15,10 @@ consider them necessary.
    have you build, search for a public repository that already does it. List each one you find
    with its license and last activity, and give a verdict: adopt (use it as is), graft (copy the
    idea or the code, with its license respected) or pass, with the reason. "Nothing found,
-   searched X and Y" is a valid answer; leaving the search out is not. If the interview below
-   adds a tool or service that was not in the first description, search for it too before you
-   write the PRD.
+   searched X and Y" is a valid answer; leaving the search out is not. This search is the one
+   part of the skill you may not skip, even when you skip the rest of this step. If the
+   interview or the module design adds anything from that list that the first search did not
+   cover, search for it too before you write the PRD.
 
 3. Interview the user relentlessly about every aspect of this plan until you reach a shared
    understanding. Walk down each branch of the design tree, resolving dependencies between
@@ -68,8 +69,8 @@ A list of implementation decisions that were made. This can include:
 - Schema changes
 - API contracts
 - Specific interactions
-- Prior art: what was searched, and the verdict on each repository found (or "nothing found,
-  searched X and Y")
+- Prior art (always present, unlike the items above): what was searched, and the verdict on
+  each repository found (or "nothing found, searched X and Y")
 
 Do NOT include specific file paths or code snippets. They may end up being outdated very quickly.
 

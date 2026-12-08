@@ -179,42 +179,76 @@ jobs:
           #
           # Fixture ledger, measured 2026-12-08: each fixture planted one change
           # in a sandbox copy of this tree (diff read), and the step's exit code
-          # and its only annotation matched the prediction in all 15:
-          #   baseline; same text quoted; plain 1024 chars; body 500 lines -> 0
+          # and its only annotation matched the prediction in all 22:
+          #   baseline; same text quoted; plain 1024 chars; body 500 lines;
+          #   quoted 1024 + a trailing "# why" comment; quoted 1024 holding an
+          #   escaped \" (1025 raw); two blank lines closing the frontmatter
+          #   before a 500-line body -> 0 (the last three each failed on the
+          #   version before, which counted to the last character and billed
+          #   the blank lines to the body)
           #   plain " #"; value starting "#"; " #" on a continuation line
           #     -> 1, the comment error
           #   plain ": "                       -> 1, the strict-parser error
           #   plain 1025; quoted 1030; two plain lines folding to 1025;
           #   600 + blank line + indented 600 (1201; before this was read
-          #   past the blank, it passed with no annotation)
+          #   past the blank, it passed with no annotation);
+          #   511 + two blank lines + 512 (1025, the blanks folding to two
+          #   newlines; a version that dropped the blanks counted 1024);
+          #   single-quoted 1025 holding a doubled ''
           #     -> 1, the length error with that count
-          #   short value, blank line, next key -> 0, no annotation
+          #   short value, blank line, next key; 510 + two blanks + 512
+          #     -> 0, no annotation
           #   block scalar                     -> 0, the not-measured warning
-          #   body 501 lines                   -> 1, the body-length error
+          #   body 501 lines, with and without two blank lines closing the
+          #   frontmatter                      -> 1, the body-length error
           check_description() {
-            local f="$1" fm="$2" desc first joined
+            local f="$1" fm="$2" desc first joined len
             # The key line's value, then any more-indented lines that continue
             # it. A flag rather than an early exit: the reader drains its input.
             # A blank line does not end the value (YAML folds it into the
-            # scalar), so a continuation after one is still measured.
+            # scalar), so it is kept and a continuation after it is measured.
             desc=$(printf '%s\n' "$fm" | awk '
               st == 1 && /^[[:space:]]+[^[:space:]]/ { print; next }
-              st == 1 && /^[[:space:]]*$/ { next }
+              st == 1 && /^[[:space:]]*$/ { print ""; next }
               st == 1 { st = 2 }
               st == 0 && /^description:/ { st = 1; sub(/^description:[[:space:]]*/, ""); print }')
             first=${desc%%$'\n'*}
             # Folded the way YAML folds a plain or quoted multi-line value:
-            # each line trimmed, joined by one space.
+            # each line trimmed; lines with no blank between them join with
+            # one space, and k blank lines between two lines become k
+            # newlines. Blank lines after the last text line are dropped.
             joined=$(printf '%s\n' "$desc" | awk '
               { sub(/^[[:space:]]+/, ""); sub(/[[:space:]]+$/, "") }
-              NF { out = out (n++ ? " " : "") $0 }
+              !NF { if (n) gap++; next }
+              { sep = " "
+                if (gap) { sep = ""; for (i = 0; i < gap; i++) sep = sep "\n" }
+                out = out (n++ ? sep : "") $0; gap = 0 }
               END { printf "%s", out }')
+            len=${#joined}
             case "$first" in
               \|*|\>*)
                 echo "::warning file=$f::description is a block scalar; its length was not measured"
                 return ;;
               \"*|\'*)
-                joined=${joined:1:${#joined}-2} ;;
+                # Measured up to the closing quote, not to the last character:
+                # a comment after it ("..." # why) is not part of the value. An
+                # escape (\" inside double quotes, '' inside single) counts as
+                # the one character it stands for.
+                len=$(printf '%s' "$joined" | awk '
+                  { v = v (NR > 1 ? "\n" : "") $0 }
+                  END {
+                    q = substr(v, 1, 1); n = 0
+                    for (i = 2; i <= length(v); i++) {
+                      c = substr(v, i, 1)
+                      if (q == "\"" && c == "\\") { i++; n++; continue }
+                      if (c == q) {
+                        if (q == "'\''" && substr(v, i + 1, 1) == q) { i++; n++; continue }
+                        break
+                      }
+                      n++
+                    }
+                    print n
+                  }') ;;
               *)
                 case "$joined" in
                   \#*|*' #'*)
@@ -227,8 +261,8 @@ jobs:
                     fail=1 ;;
                 esac ;;
             esac
-            if [ "${#joined}" -gt 1024 ]; then
-              echo "::error file=$f::description is ${#joined} characters; harnesses may truncate or skip one over 1024"
+            if [ "$len" -gt 1024 ]; then
+              echo "::error file=$f::description is $len characters; harnesses may truncate or skip one over 1024"
               fail=1
             fi
           }
@@ -272,7 +306,10 @@ jobs:
             # body is what follows the closing fence.
             if [ "$(basename "$f")" = "SKILL.md" ]; then
               local body
-              body=$(( $(wc -l < "$f") - $(printf '%s\n' "$fm" | wc -l) - 2 ))
+              # Counted after the fence directly: $fm comes from a command
+              # substitution, which drops trailing blank lines, so subtracting
+              # its length would bill those lines to the body.
+              body=$(awk 'NR > 1 && !seen && /^---$/ { seen = 1; next } seen { n++ } END { print n + 0 }' "$f")
               if [ "$body" -gt 500 ]; then
                 echo "::error file=$f::SKILL.md body is $body lines; keep it to 500 and move reference material into files beside it"
                 fail=1
