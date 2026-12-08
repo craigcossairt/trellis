@@ -160,6 +160,73 @@ jobs:
           fail=0
           shopt -s nullglob
 
+          # check_description <file> <frontmatter>
+          # The description is what the harness reads to decide when to load a
+          # definition, and three ways of writing it lose text with no error:
+          #  - in a plain (unquoted) value, " #" starts a YAML comment, so the
+          #    rest of the trigger is dropped; a value that STARTS with "#" is
+          #    all comment, which the key check above cannot see, since "#..."
+          #    is not blank;
+          #  - in a plain value, ": " makes a strict YAML parser refuse the
+          #    whole file, so the definition never loads;
+          #  - past 1024 characters (the agentskills.io limit) a harness may
+          #    truncate or skip it.
+          # Quoting fixes the first two. A block scalar (| or >) is not
+          # measured: its folding rules are more than this step reads, so it
+          # gets a warning that says so rather than a pass. In a quoted value an
+          # escape counts as written, so one within a few characters of the
+          # limit can read long.
+          #
+          # Fixture ledger, measured 2026-12-08: each fixture planted one change
+          # in a sandbox copy of this tree (diff read), and the step's exit code
+          # and its only annotation matched the prediction in all 13:
+          #   baseline; same text quoted; plain 1024 chars; body 500 lines -> 0
+          #   plain " #"; value starting "#"; " #" on a continuation line
+          #     -> 1, the comment error
+          #   plain ": "                       -> 1, the strict-parser error
+          #   plain 1025; quoted 1030; two plain lines folding to 1025
+          #     -> 1, the length error with that count
+          #   block scalar                     -> 0, the not-measured warning
+          #   body 501 lines                   -> 1, the body-length error
+          check_description() {
+            local f="$1" fm="$2" desc first joined
+            # The key line's value, then any more-indented lines that continue
+            # it. A flag rather than an early exit: the reader drains its input.
+            desc=$(printf '%s\n' "$fm" | awk '
+              st == 1 && /^[[:space:]]+[^[:space:]]/ { print; next }
+              st == 1 { st = 2 }
+              st == 0 && /^description:/ { st = 1; sub(/^description:[[:space:]]*/, ""); print }')
+            first=${desc%%$'\n'*}
+            # Folded the way YAML folds a plain or quoted multi-line value:
+            # each line trimmed, joined by one space.
+            joined=$(printf '%s\n' "$desc" | awk '
+              { sub(/^[[:space:]]+/, ""); sub(/[[:space:]]+$/, "") }
+              NF { out = out (n++ ? " " : "") $0 }
+              END { printf "%s", out }')
+            case "$first" in
+              \|*|\>*)
+                echo "::warning file=$f::description is a block scalar; its length was not measured"
+                return ;;
+              \"*|\'*)
+                joined=${joined:1:${#joined}-2} ;;
+              *)
+                case "$joined" in
+                  \#*|*' #'*)
+                    echo "::error file=$f::unquoted ' #' in description starts a YAML comment and drops the rest; put the description in quotes"
+                    fail=1 ;;
+                esac
+                case "$joined" in
+                  *': '*)
+                    echo "::error file=$f::unquoted ': ' in description makes a strict YAML parser refuse the file; put the description in quotes"
+                    fail=1 ;;
+                esac ;;
+            esac
+            if [ "${#joined}" -gt 1024 ]; then
+              echo "::error file=$f::description is ${#joined} characters; harnesses may truncate or skip one over 1024"
+              fail=1
+            fi
+          }
+
           # check <file> <expected-name-or-empty> <required keys...>
           check() {
             local f="$1" expect="$2" fm key declared
@@ -193,6 +260,18 @@ jobs:
                 fail=1
               fi
             done
+            check_description "$f" "$fm"
+            # A long SKILL.md is loaded whole every time it fires, and harnesses
+            # that follow the agentskills.io guidance warn past 500 lines. The
+            # body is what follows the closing fence.
+            if [ "$(basename "$f")" = "SKILL.md" ]; then
+              local body
+              body=$(( $(wc -l < "$f") - $(printf '%s\n' "$fm" | wc -l) - 2 ))
+              if [ "$body" -gt 500 ]; then
+                echo "::error file=$f::SKILL.md body is $body lines; keep it to 500 and move reference material into files beside it"
+                fail=1
+              fi
+            fi
             # The name is the handle the harness dispatches on. One that disagrees
             # with its file or directory is invoked by one string and found under
             # another.
@@ -1982,6 +2061,33 @@ jobs:
             console.log("checked " + seen + " timeout(s), " + bad + " out of range");
             process.exit(bad ? 1 : 0);
           '
+
+      - name: Suite - permission deny rules (secrets + irreversible git)
+        if: hashFiles('bin/tests/test_settings_deny_rules.py') != ''
+        run: |
+          # Deny rules are checked before allow rules, permission modes and any
+          # classifier, so they are the one guarantee Claude Code gives. The
+          # suite pins the list's shape and a stand-in for the documented Bash
+          # matcher (see its header for what that can and cannot prove).
+          # A project that drops the list deletes the suite with it, and this
+          # step then skips.
+          #
+          # Mutation ledger, measured 2026-12-08 over 9 cases (predicted =
+          # actual by test name, each mutant's deny-list diff read):
+          #   drop Read(~/.ssh/**)                     -> required reads, 1
+          #   .env rule made relative                  -> required reads +
+          #     anchored, 2
+          #   add Bash(*)                              -> whole tool + everyday
+          #     git + known gap, 3
+          #   drop Bash(git push * -uf*)               -> git forms +
+          #     irreversible forms, 2
+          #   drop PowerShell(git -C * reflog delete*) -> git forms, 1
+          #   drop Bash(git push --m*)                 -> git forms +
+          #     irreversible forms, 2
+          #   add over-deny Bash(git push -u*)         -> everyday git +
+          #     known gap, 2
+          #   permissions block removed                -> all 9
+          python -m unittest discover -s bin/tests -p test_settings_deny_rules.py -v
 
       - name: Suite - trellis-sync (classification + manifest)
         run: |

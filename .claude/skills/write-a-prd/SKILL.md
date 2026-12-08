@@ -11,6 +11,12 @@ consider them necessary.
 
 2. Explore the repo to verify their assertions and understand the current state of the codebase.
 
+   Also look for prior art: for each tool, script, hook, skill, service or feature the PRD would
+   have you build, search for a public repository that already does it. List each one you find
+   with its license and last activity, and give a verdict: adopt (use it as is), graft (copy the
+   idea or the code, with its license respected) or pass, with the reason. "Nothing found,
+   searched X and Y" is a valid answer; leaving the search out is not.
+
 3. Interview the user relentlessly about every aspect of this plan until you reach a shared
    understanding. Walk down each branch of the design tree, resolving dependencies between
    decisions one-by-one.
@@ -60,6 +66,8 @@ A list of implementation decisions that were made. This can include:
 - Schema changes
 - API contracts
 - Specific interactions
+- Prior art: what was searched, and the verdict on each repository found (or "nothing found,
+  searched X and Y")
 
 Do NOT include specific file paths or code snippets. They may end up being outdated very quickly.
 

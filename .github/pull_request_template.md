@@ -6,6 +6,14 @@
 
 <!-- What changed, in a few bullets. A small diagram or pseudocode beats prose for anything structural. -->
 
+## Prior art
+
+<!-- Fill in when this PR ADDS a script, a skill, a hook or a service: what you searched for an
+existing public tool that does the same job, and a verdict per candidate (adopt, graft with its
+license respected, or pass) with the license and the reason. -->
+
+**Prior art:** <candidates and verdicts, or "nothing found, searched X and Y", or "n/a, no new tool">
+
 ## Verified
 
 <!-- Each claim with its certainty-ladder level (AGENTS.md): 1 said, 2 pointed at the line,

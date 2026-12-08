@@ -137,3 +137,17 @@ is level 1 and a mutated run is level 4.
   pure refactor was testing the wrong thing
 - Mock external services (database, network) - never hit real infrastructure in unit tests
 - For UI bugs: write a UI/widget/component test that reproduces the issue before fixing
+- A flaky test gets a root cause, or it is deleted with the reason written where the project
+  tracks work. Never skip it, add a sleep, or retry it until it passes: each of those turns a
+  real intermittent bug into a green check. If a skip is truly needed, the line says why and
+  names the ticket that removes it
+- A parser, validator or serializer also gets a property test beside its example tests. Shape
+  the generator toward the inputs the code reacts to (its delimiters, the characters it strips),
+  not uniform random strings, and record the seed so a failure reproduces. Break the code once
+  and confirm the property goes red. For a serializer, state the round trip (parse what you
+  wrote, get back what you had). In the source project the first property run on one input
+  sanitizer found two bugs its example tests had missed
+- A unit with state and overlapping calls (an outbox, a queue, a cache) gets a model test:
+  random sequences of operations run against the unit and against a model small enough to read,
+  compared after every step. Plant a bug first, and check that the failure shrinks to a few
+  steps; a failure you cannot read is not one you can fix
