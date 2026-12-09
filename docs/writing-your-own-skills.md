@@ -19,6 +19,15 @@ session already knows it. This page is the 10-minute guide to writing one that a
 
 - **The description is the trigger.** Include the literal phrases you'd naturally say when you
   want it ("Use when asked to '...'") - that's how the agent knows to reach for it.
+- **Quote a description that holds ` #` or `: `.** Unquoted, YAML reads ` #` as the start of
+  a comment and drops the rest of the trigger without an error, and a `: ` makes a strict parser
+  refuse the whole file, so the skill never loads. Keep the description under 1024 characters
+  (the agentskills.io limit; past it a harness may truncate or skip the skill). The
+  specification also suggests keeping the whole `SKILL.md` under 500 lines; this repo's CI is
+  stricter in one way and looser in another, failing a body (the part after the frontmatter)
+  over 500 lines. CI checks the quoting, the description length and the body length, with one
+  gap: a block-scalar description (`description: |` or `>`) only gets a warning, its length
+  unmeasured, so count that one yourself.
 - **Write steps you'd hand a competent new hire:** numbered, concrete, with the exact commands
   and file paths. Say what "done" looks like. Say what to do when a step fails.
 - **Test it in a fresh session.** If a clean session with no context can follow it, it works.

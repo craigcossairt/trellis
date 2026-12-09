@@ -160,6 +160,120 @@ jobs:
           fail=0
           shopt -s nullglob
 
+          # check_description <file> <frontmatter>
+          # The description is what the harness reads to decide when to load a
+          # definition, and three ways of writing it lose text with no error:
+          #  - in a plain (unquoted) value, " #" starts a YAML comment, so the
+          #    rest of the trigger is dropped; a value that STARTS with "#" is
+          #    all comment, which the key check above cannot see, since "#..."
+          #    is not blank;
+          #  - in a plain value, ": " makes a strict YAML parser refuse the
+          #    whole file, so the definition never loads;
+          #  - past 1024 characters (the agentskills.io limit) a harness may
+          #    truncate or skip it.
+          # Quoting fixes the first two. A block scalar (| or >) is not
+          # measured: its folding rules are more than this step reads, so it
+          # gets a warning that says so rather than a pass. In a quoted value an
+          # escape counts as written, so one within a few characters of the
+          # limit can read long.
+          #
+          # Fixture ledger, measured 2026-12-08: each fixture planted one change
+          # in a sandbox copy of this tree (diff read), and the step's exit code
+          # and its only annotation matched the prediction in all 24:
+          #   baseline; same text quoted; plain 1024 chars; body 500 lines;
+          #   quoted 1024 + a trailing "# why" comment; quoted 1024 holding an
+          #   escaped \" (1025 raw); two blank lines closing the frontmatter
+          #   before a 500-line body -> 0 (the last three each failed on the
+          #   version before, which counted to the last character and billed
+          #   the blank lines to the body)
+          #   plain " #"; value starting "#"; " #" on a continuation line;
+          #   "#" opening a line after a blank line
+          #     -> 1, the comment error
+          #   plain ": "; "Run:", a blank line, then "tests"
+          #     -> 1, the strict-parser error (the after-a-blank-line cases
+          #     each passed on the version that checked the newline fold)
+          #   plain 1025; quoted 1030; two plain lines folding to 1025;
+          #   600 + blank line + indented 600 (1201; before this was read
+          #   past the blank, it passed with no annotation);
+          #   511 + two blank lines + 512 (1025, the blanks folding to two
+          #   newlines; a version that dropped the blanks counted 1024);
+          #   single-quoted 1025 holding a doubled ''
+          #     -> 1, the length error with that count
+          #   short value, blank line, next key; 510 + two blanks + 512
+          #     -> 0, no annotation
+          #   block scalar                     -> 0, the not-measured warning
+          #   body 501 lines, with and without two blank lines closing the
+          #   frontmatter                      -> 1, the body-length error
+          check_description() {
+            local f="$1" fm="$2" desc first joined len
+            # The key line's value, then any more-indented lines that continue
+            # it. A flag rather than an early exit: the reader drains its input.
+            # A blank line does not end the value (YAML folds it into the
+            # scalar), so it is kept and a continuation after it is measured.
+            desc=$(printf '%s\n' "$fm" | awk '
+              st == 1 && /^[[:space:]]+[^[:space:]]/ { print; next }
+              st == 1 && /^[[:space:]]*$/ { print ""; next }
+              st == 1 { st = 2 }
+              st == 0 && /^description:/ { st = 1; sub(/^description:[[:space:]]*/, ""); print }')
+            first=${desc%%$'\n'*}
+            # Folded the way YAML folds a plain or quoted multi-line value:
+            # each line trimmed; lines with no blank between them join with
+            # one space, and k blank lines between two lines become k
+            # newlines. Blank lines after the last text line are dropped.
+            joined=$(printf '%s\n' "$desc" | awk '
+              { sub(/^[[:space:]]+/, ""); sub(/[[:space:]]+$/, "") }
+              !NF { if (n) gap++; next }
+              { sep = " "
+                if (gap) { sep = ""; for (i = 0; i < gap; i++) sep = sep "\n" }
+                out = out (n++ ? sep : "") $0; gap = 0 }
+              END { printf "%s", out }')
+            len=${#joined}
+            case "$first" in
+              \|*|\>*)
+                echo "::warning file=$f::description is a block scalar; its length was not measured"
+                return ;;
+              \"*|\'*)
+                # Measured up to the closing quote, not to the last character:
+                # a comment after it ("..." # why) is not part of the value. An
+                # escape (\" inside double quotes, '' inside single) counts as
+                # the one character it stands for.
+                len=$(printf '%s' "$joined" | awk '
+                  { v = v (NR > 1 ? "\n" : "") $0 }
+                  END {
+                    q = substr(v, 1, 1); n = 0
+                    for (i = 2; i <= length(v); i++) {
+                      c = substr(v, i, 1)
+                      if (q == "\"" && c == "\\") { i++; n++; continue }
+                      if (c == q) {
+                        if (q == "'\''" && substr(v, i + 1, 1) == q) { i++; n++; continue }
+                        break
+                      }
+                      n++
+                    }
+                    print n
+                  }') ;;
+              *)
+                # The syntax checks read every line break as a space: a ": "
+                # or " #" split across a blank line is still one to YAML, and
+                # the newlines kept above for the length would hide it.
+                local syn=${joined//$'\n'/ }
+                case "$syn" in
+                  \#*|*' #'*)
+                    echo "::error file=$f::unquoted ' #' in description starts a YAML comment and drops the rest; put the description in quotes"
+                    fail=1 ;;
+                esac
+                case "$syn" in
+                  *': '*)
+                    echo "::error file=$f::unquoted ': ' in description makes a strict YAML parser refuse the file; put the description in quotes"
+                    fail=1 ;;
+                esac ;;
+            esac
+            if [ "$len" -gt 1024 ]; then
+              echo "::error file=$f::description is $len characters; harnesses may truncate or skip one over 1024"
+              fail=1
+            fi
+          }
+
           # check <file> <expected-name-or-empty> <required keys...>
           check() {
             local f="$1" expect="$2" fm key declared
@@ -193,6 +307,21 @@ jobs:
                 fail=1
               fi
             done
+            check_description "$f" "$fm"
+            # A long SKILL.md is loaded whole every time it fires, and harnesses
+            # that follow the agentskills.io guidance warn past 500 lines. The
+            # body is what follows the closing fence.
+            if [ "$(basename "$f")" = "SKILL.md" ]; then
+              local body
+              # Counted after the fence directly: $fm comes from a command
+              # substitution, which drops trailing blank lines, so subtracting
+              # its length would bill those lines to the body.
+              body=$(awk 'NR > 1 && !seen && /^---$/ { seen = 1; next } seen { n++ } END { print n + 0 }' "$f")
+              if [ "$body" -gt 500 ]; then
+                echo "::error file=$f::SKILL.md body is $body lines; keep it to 500 and move reference material into files beside it"
+                fail=1
+              fi
+            fi
             # The name is the handle the harness dispatches on. One that disagrees
             # with its file or directory is invoked by one string and found under
             # another.
@@ -1983,6 +2112,33 @@ jobs:
             console.log("checked " + seen + " timeout(s), " + bad + " out of range");
             process.exit(bad ? 1 : 0);
           '
+
+      - name: Suite - permission deny rules (secrets + irreversible git)
+        if: hashFiles('bin/tests/test_settings_deny_rules.py') != ''
+        run: |
+          # Deny rules are checked before allow rules, permission modes and any
+          # classifier, so they are the one guarantee Claude Code gives. The
+          # suite pins the list's shape and a stand-in for the documented Bash
+          # matcher (see its header for what that can and cannot prove).
+          # A project that drops the list deletes the suite with it, and this
+          # step then skips.
+          #
+          # Mutation ledger, measured 2026-12-08 over 9 cases (predicted =
+          # actual by test name, each mutant's deny-list diff read):
+          #   drop Read(~/.ssh/**)                     -> required reads, 1
+          #   .env rule made relative                  -> required reads +
+          #     anchored, 2
+          #   add Bash(*)                              -> whole tool + everyday
+          #     git + known gap, 3
+          #   drop Bash(git push * -uf*)               -> git forms +
+          #     irreversible forms, 2
+          #   drop PowerShell(git -C * reflog delete*) -> git forms, 1
+          #   drop Bash(git push --m*)                 -> git forms +
+          #     irreversible forms, 2
+          #   add over-deny Bash(git push -u*)         -> everyday git +
+          #     known gap, 2
+          #   permissions block removed                -> all 9
+          python -m unittest discover -s bin/tests -p test_settings_deny_rules.py -v
 
       - name: Suite - trellis-sync (classification + manifest)
         run: |

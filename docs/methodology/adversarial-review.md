@@ -94,3 +94,9 @@ blocks only when it gives a wrong verdict on input a real edit could produce (a 
 refusal of a supported input such as the documented default configuration), or a regression
 against the previous head. Exotic inputs nobody writes go to a follow-up ticket with the reproduction
 attached, and the review moves on.
+
+Cap the fix rounds, too. Three rounds on the same failing check or the same finding, and if it
+still fails, stop and report it as blocked with the evidence: the check or finding, what each
+round changed, and what it still shows. A fourth round on the same red usually means the plan
+is wrong, not that the fix is close, and an agent left alone will keep going. Never rerun a red
+check until it happens to pass.

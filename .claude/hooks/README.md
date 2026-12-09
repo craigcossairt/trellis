@@ -40,6 +40,19 @@ Lessons already baked into these scripts - keep them in mind when adding hooks:
   belongs to the loop. Both turn "the scan broke" into "the scan found nothing". Where the
   producer can fail, run it into a temp file first and check its status, or capture into a
   variable (`out=$(cmd)` sets `$?`) before looping.
+- **Under `pipefail`, a reader that stops early can fail a pipeline that found what it looked
+  for.** `printf '%s' "$OUT" | grep -q x` exits as soon as it matches; once `$OUT` is bigger
+  than a pipe buffer (about 64 KB), `printf` is still writing, dies of SIGPIPE, and `pipefail`
+  reports the whole pipeline as failed. The same goes for `head`, `sed q` and an `awk` that
+  calls `exit`. It flakes rather than fails, because it depends on scheduling: in the source
+  project a suite missed 285 of 300 runs at 70 KB on a busy runner, and none with the fix. Feed
+  the reader a here-string (`grep -q x <<<"$OUT"`) or a file, or use a reader that drains its
+  input (`grep x >/dev/null`, `sed -n 1p`, an `awk` flag in place of `exit`).
+- **The write side has the same trap: never pipe a payload into a script that may exit without
+  reading it.** `printf '%s' "$PAYLOAD" | bash hook.sh` fails every time once the payload passes
+  about 64 KB and the hook decides from its arguments or environment alone, because the writer
+  gets EPIPE. Give the script its input as a file or with `bash hook.sh < <(printf '%s' ...)`,
+  and keep one test case with a payload over 64 KB, since small fixtures never show it.
 - **The scripts have their own CI.** `.github/workflows/hooks-ci.yml` gates every `*.sh` and
   `.githooks/*` file: CRLF check, `bash -n`, shellcheck, exec bits (git skips a non-executable
   hook without a word), and the behavioral suites in `bin/tests/`.

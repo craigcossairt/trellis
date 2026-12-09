@@ -35,6 +35,11 @@ Prefer AFK over HITL where possible.
 - Prefer many thin slices over few thick ones
 </vertical-slice-rules>
 
+Carry the PRD's prior-art verdicts into the slices that build the thing. If a slice builds
+something the PRD did not search for, search for a public repository that already does it before
+you draft the slice, and give each candidate one line: name, license, last activity, verdict
+(adopt, graft with its license respected, or pass) and the reason.
+
 Two kinds of work are not vertical slices, and each has its own place in the order:
 
 - **Prefactoring goes first, as its own issue.** If a slice is only easy once some existing code
@@ -80,6 +85,9 @@ Create issues in dependency order (blockers first) so you can reference real iss
 
 A concise description of this vertical slice. Describe the end-to-end behavior, not layer-by-layer
 implementation. Reference specific sections of the parent PRD rather than duplicating content.
+
+Prior art: the verdict, or "nothing found, searched X and Y" (leave it out only for a slice that
+builds nothing new).
 
 ## Acceptance criteria
 
