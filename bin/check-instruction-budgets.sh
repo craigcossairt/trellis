@@ -11,10 +11,10 @@
 #
 # WHY. Codex loads AGENTS.md text only up to project_doc_max_bytes (32768 by
 # default) and drops the rest without a warning: the agent simply never sees
-# the rules past the cut, and nothing in the session says so. This template's
-# own AGENTS.md ships close to that default, and filling in its FILL-IN slots
-# grows it, so a copy can cross the line on its first afternoon. Nothing fails
-# when that happens; this does.
+# the rules past the cut, and nothing in the session says so. Antigravity does
+# the same at 24,000 bytes, which is the limit the template ships. Filling in
+# AGENTS.md's FILL-IN slots grows it, so a copy can cross the line on its first
+# afternoon. Nothing fails when that happens; this does.
 #
 # If you raise project_doc_max_bytes (in ~/.codex/config.toml on each machine
 # that runs Codex), raise `limit` in bin/instruction-budgets.txt to match, and

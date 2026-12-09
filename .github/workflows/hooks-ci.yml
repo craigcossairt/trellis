@@ -511,8 +511,9 @@ jobs:
 
       - name: Instruction-file byte budgets
         run: |
-          # Codex reads AGENTS.md only up to project_doc_max_bytes (32768 by
-          # default) and drops the rest without a word. This fails the change
+          # Antigravity reads a rule file only up to 24,000 bytes and Codex up to
+          # project_doc_max_bytes (32768 by default); both drop the rest without
+          # a word. This fails the change
           # that grows a rule file past its budget in bin/instruction-budgets.txt.
           # Exit 1 = over, 2 = could not run; both fail the step. In the template
           # the budgets file must exist. A copy that never runs Codex opts out

@@ -102,11 +102,11 @@ and fill in the family or alias their tool takes (e.g. `haiku`, `sonnet`, `opus`
 never a version. A table naming a model they cannot call is worse than an empty one.
 
 When the file is filled, run `bash bin/check-instruction-budgets.sh`. The
-template ships close to the size one tool (Codex) will load, and filling the
-slots makes the file longer. Past that size the tool drops the end of the file
-and says nothing. If the check fails, move the longest explanation they will not
-need in every session out to `docs/`, and leave a one-line pointer that says
-when to read it. Do not raise the budget to make the check pass.
+budget is the size one tool (Antigravity) will load, and filling the slots makes
+the file longer. Past that size the tool drops the end of the file and says
+nothing. If the check fails, move the longest explanation they will not need in
+every session out to `docs/agent-rules-detail.md`, under the same heading, and
+keep the rule itself in `AGENTS.md`. Do not raise the budget to make the check pass.
 
 ## Tooling and services (step 6)
 
