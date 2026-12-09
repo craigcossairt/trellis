@@ -11,15 +11,18 @@
 #
 # WHY. Codex loads AGENTS.md text only up to project_doc_max_bytes (32768 by
 # default) and drops the rest without a warning: the agent simply never sees
-# the rules past the cut, and nothing in the session says so. This template's
-# own AGENTS.md ships close to that default, and filling in its FILL-IN slots
-# grows it, so a copy can cross the line on its first afternoon. Nothing fails
-# when that happens; this does.
+# the rules past the cut, and nothing in the session says so. Antigravity does
+# the same at 24,000 bytes, which is the limit the template ships. Filling in
+# AGENTS.md's FILL-IN slots grows it, so a copy can cross the line on its first
+# afternoon. Nothing fails when that happens; this does.
 #
-# If you raise project_doc_max_bytes (in ~/.codex/config.toml on each machine
-# that runs Codex), raise `limit` in bin/instruction-budgets.txt to match, and
-# the root AGENTS.md `file` budget with it, in the same change. If your project never runs Codex, delete the budgets file:
-# CI then prints a skip instead of failing.
+# `limit` is the smallest cap among the tools you run. If you raise
+# project_doc_max_bytes (in ~/.codex/config.toml on each machine that runs
+# Codex) and your project never runs Antigravity, raise `limit` in
+# bin/instruction-budgets.txt to match, and the root AGENTS.md `file` budget
+# with it, in the same change; if it runs Antigravity, keep both at 24000. If
+# your project runs neither Codex nor Antigravity, delete the budgets file: CI
+# then prints a skip instead of failing.
 #
 # WHAT CODEX CONCATENATES. It walks up from the working directory to the
 # nearest project_root_markers entry (default `.git`), then joins every

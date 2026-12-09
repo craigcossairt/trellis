@@ -180,13 +180,11 @@ documentation at `antigravity.google`, read on 2026-11-13. It has not been run a
 template.
 
 - It reads `AGENTS.md` and `GEMINI.md`, both.
-- **It cuts any rule file at 24,000 bytes.** This template's `AGENTS.md` ships near 32,000, so
-  in Antigravity everything from partway through *External Tools and MCP Servers* onward is
-  dropped: Content Rules, Autonomous Housekeeping and Formatting Preferences never load, and
-  nothing says so. `bin/check-instruction-budgets.sh` guards Codex's 32,768-byte limit, not
-  this one. If Antigravity is your tool, set both `limit` and the `file agents` budget in
-  `bin/instruction-budgets.txt` to `24000`, then move explanation out of `AGENTS.md` into
-  `docs/` until the check passes.
+- **It cuts any rule file at 24,000 bytes**, and nothing says so. The template's `AGENTS.md`
+  ships under that, with the reasons behind its rules in `docs/agent-rules-detail.md`, and
+  `bin/instruction-budgets.txt` sets its budget to 24,000 so CI fails before a filled-in copy
+  crosses the line. If the check fails after you fill in the slots, move explanation into
+  `docs/agent-rules-detail.md` rather than raising the budget.
 - It finds skills in `.agents/skills/`, which is where the routers are.
 - Its own agents, hooks and MCP servers live in `.agents/agents/`, `.agents/hooks.json` and
   `.agents/mcp_config.json`. It does not read `.claude/`. No hook adapter is shipped, for the
