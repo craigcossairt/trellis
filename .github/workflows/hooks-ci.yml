@@ -516,7 +516,7 @@ jobs:
           # a word. This fails the change
           # that grows a rule file past its budget in bin/instruction-budgets.txt.
           # Exit 1 = over, 2 = could not run; both fail the step. In the template
-          # the budgets file must exist. A copy that never runs Codex opts out
+          # the budgets file must exist. A copy that runs neither Codex nor Antigravity opts out
           # by deleting it, and says so here rather than failing every push.
           if [ "$GITHUB_REPOSITORY" != "craigcossairt/trellis" ] && [ ! -e bin/instruction-budgets.txt ]; then
             echo "skipped: bin/instruction-budgets.txt is absent, so this copy keeps no AGENTS.md byte budget"
