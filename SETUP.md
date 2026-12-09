@@ -112,8 +112,8 @@ fit your project. `docs/harness-support.md` lists the coverage and limits.
       these. They get the rules, and all but Copilot can reach the skills, per their own
       documentation (not run here); the Git push gate
       and CI still work. If Antigravity is your tool, read its note in
-      `docs/harness-support.md` first: it loads only the first 24,000 bytes of `AGENTS.md`,
-      and `AGENTS.md` ships longer than that.
+      `docs/harness-support.md` first: it loads only the first 24,000 bytes of `AGENTS.md`.
+      The file ships under that, and the budget check keeps it there as you fill it in.
 - [ ] One limit, in every tool: the secrets rail checks the file an **edit tool** names. A
       shell command that writes a file does not pass through it. It stops the common accident;
       it is not a wall.
@@ -317,9 +317,9 @@ working. The only way to tell them apart is to try to break something on purpose
       this project?"* It should answer from `AGENTS.md`. If it does not, your AI tool is not
       reading the file, and nothing else on this page is doing anything either.
 - [ ] Run `bash bin/check-instruction-budgets.sh`. Filling in `AGENTS.md` made it longer, and
-      one tool (Codex) drops whatever is past its size limit without telling you. If the check
-      says the file is over, move a long explanation out to `docs/` and leave a one-line
-      pointer to it.
+      two tools (Antigravity, Codex) drop whatever is past their size limits without telling
+      you. If the check says the file is over, move a long explanation out to
+      `docs/agent-rules-detail.md` under the same heading.
 - [ ] For a tool with hooks, edit a code file whose formatter is installed and
       confirm the formatting hook ran. Codex's edit adapter covers `apply_patch`;
       shell writes are outside its file-path check.

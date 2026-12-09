@@ -14,7 +14,7 @@ renamed loses its parent silently.
 
 | What | From | Where it shows up here |
 |---|---|---|
-| The certainty ladder - grade a claim, name the level out loud | `blast-radius`, in Lauren Tan's **pstack** ([poteto](https://github.com/cursor/plugins/tree/main/pstack)) | `AGENTS.md` § Working Methodology |
+| The certainty ladder - grade a claim, name the level out loud | `blast-radius`, in Lauren Tan's **pstack** ([poteto](https://github.com/cursor/plugins/tree/main/pstack)) | `AGENTS.md` § Working Methodology, reasons in `docs/agent-rules-detail.md` |
 | The skill hardening checklist | Paul Bakaus, *The Dark Arts of Skill Engineering* ([pbakaus/impeccable-talks](https://github.com/pbakaus/impeccable-talks)) | `docs/writing-your-own-skills.md`, which says so in its own Credit section |
 | Six rules for prose | George Orwell, *Politics and the English Language* (1946) | `AGENTS.md` § Content Rules, optional |
 | A verification lever plus a feature map - a CLI that drives the running app, and a four-heading file per feature | `create-verification-skill`, in Lauren Tan's **pstack** ([poteto](https://github.com/cursor/plugins/tree/main/pstack)) | `.claude/skills/build-verification-skill/` |

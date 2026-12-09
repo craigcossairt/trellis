@@ -240,7 +240,7 @@ if [ -f "$SHIPPED" ]; then
     bad "the shipped file budgets the root AGENTS.md" "a 'file <name> AGENTS.md <bytes>' line" "$CFG"
   fi
 else
-  # A copy that never runs Codex deletes the budgets file (the documented
+  # A copy that runs neither Codex nor Antigravity deletes the budgets file (the documented
   # opt-out), and hooks-ci then skips this suite. Run by hand there, say so
   # rather than fail. The template cannot lose the file unnoticed: its live
   # step does not skip and exits 2.

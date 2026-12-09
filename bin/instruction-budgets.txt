@@ -1,22 +1,27 @@
-# Byte budgets for the AGENTS.md files Codex loads.
+# Byte budgets for the AGENTS.md files the agents load.
 # Read by bin/check-instruction-budgets.sh, which explains each directive.
 #
 # Raise a budget in a change that says what the new text is for. Moving
-# rationale out of AGENTS.md into docs/ is the usual fix, not a bigger number.
-# If you raise project_doc_max_bytes in ~/.codex/config.toml, raise `limit` to
-# the same value here, and the root `file agents` budget below with it: that
-# number is separate and is not derived from `limit`. If this project never
-# runs Codex, delete this file and CI prints a skip instead.
+# rationale out of AGENTS.md into docs/agent-rules-detail.md is the usual fix,
+# not a bigger number.
 
-# Codex's default project_doc_max_bytes.
-limit 32768
+# The smallest per-file cap among the tools this template supports.
+# Antigravity stops reading a rule file at 24,000 bytes (its documentation,
+# read 2026-11-13); Codex's default project_doc_max_bytes is 32768. Both drop
+# the tail without a word. If your project never runs Antigravity, you may
+# raise this to Codex's 32768. If you raise project_doc_max_bytes in
+# ~/.codex/config.toml, the limit stays the smaller of the two caps you run.
+# Move the root `file agents` budget below with it: that number is separate
+# and is not derived from `limit`. If this project runs neither tool, delete
+# this file and CI prints a skip instead.
+limit 24000
 
 # Any concatenation (root + a nested AGENTS.md) may use 90% of it, leaving room
 # for a file to grow between checks.
 share 90
 
-# The root file's own budget is the whole limit: past it, Codex drops the tail.
-file agents AGENTS.md 32768
+# The root file's own budget is the whole limit: past it, the tail is dropped.
+file agents AGENTS.md 24000
 
 # A nested AGENTS.md that Codex appends when started in its directory:
 # file api services/api/AGENTS.md 8000
