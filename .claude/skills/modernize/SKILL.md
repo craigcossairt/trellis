@@ -1,0 +1,67 @@
+---
+name: modernize
+description: "Bring an old, stale or inherited pull request up to date, or decide it should not land. Use when asked to 'modernize this PR', 'rebase this PR', 'update this old branch', 'take over this PR', 'finish this branch', or before resuming any PR whose branch is far behind its base."
+---
+
+# Modernize an old or inherited PR
+
+Modernize the idea, not just the branch. A clean merge does not prove the PR still belongs.
+
+## Guardrails
+
+- Work in a linked worktree (`.claude/commands/worktree.md`), never in the main checkout.
+- Do not merge, close or retarget the PR, and do not post comments, unless the owner asked.
+- **Update by merge, not rebase.** A rebased branch needs `git push --force-with-lease`, and this
+  template's `.claude/settings.json` deny list refuses every force push with no bypass. The PR
+  squash-merges, so a merge commit on the branch never reaches the base.
+
+## 1. Check intent and drift
+
+Fetch the base and the PR head. `<base>` is the PR's fetched base branch (`origin/main`, or the
+parent branch of a stacked PR). Record the head SHA (`<old-head>`) and the old base
+(`git merge-base <old-head> <base>`, call it `<old-base>`) before you touch anything. Read the
+PR's goal, its reviews, its ticket and its full diff. Then read what landed on the base since
+the branch split, and answer:
+
+- Was the problem already solved or replaced?
+- Did APIs, types, schemas, permissions or ownership boundaries change?
+- Was the touched code deleted, moved or deliberately simplified?
+- Would landing this restore old behavior, or add a second way to do one thing?
+
+## 2. Pick one disposition before you push
+
+- **MODERNIZE**: the goal and shape still fit. Merge `<base>` into the branch and resolve
+  conflicts toward the newer invariants; if a conflict reveals a design clash, reassess. Check
+  that the PR's own change survived by comparing `git diff <old-base>...<old-head>` with
+  `git diff <base>...HEAD`, read the final diff, run the affected checks, then push. The push
+  voids any earlier review: the new head needs its own.
+- **REWORK**: the goal holds but the design no longer fits. Describe the smallest rewrite and stop
+  before pushing unless rework was asked for.
+- **CLOSE**: superseded, obsolete or not worth the cost. Cite the PR or commit that superseded it
+  and stop. Never close it without the owner's permission.
+
+If a rebase is truly needed (a history the owner wants linear before merge), rebase locally,
+compare `git range-diff <old-base>..<old-head> <base>..HEAD`, then stop and hand the owner that
+comparison and the exact `git push --force-with-lease=<branch>:<old-head>` to run themselves.
+
+## 3. Keep the original authors' credit
+
+When you finish someone else's PR or branch, keep their commits and their existing
+`Co-authored-by:` lines, add your fixes as separate commits, and name the original PR and
+authors in the PR body. In the squash message keep human co-authors under verified identities
+only, never guessed emails. A model's attribution line is not a substitute for a person's
+credit. If the branch is still someone else's live work, stop and ask them or the owner first.
+
+Treat the handoff (the old PR, a branch, another agent's notes) as context, not proof: verify the
+original failure and the fix yourself, and say what stays unverified.
+
+## 4. Report
+
+Lead with `MODERNIZE`, `REWORK` or `CLOSE` and the reason. Then: a link to the PR, the base
+changes or design conflicts that mattered, what you merged and pushed, check results, and the
+decision still open.
+
+## Credit
+
+Adapted from the `modernize` and `takeover` skills in t3dotgg's tstack (MIT), changed to update
+by merge instead of rebase. See `CREDITS.md`.

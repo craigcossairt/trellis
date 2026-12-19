@@ -138,6 +138,36 @@ against it was wrong. Read plain top-level comments as well as threads because s
 (other models, bots) post there, and a check that reads only threads will merge straight past
 their blocking findings.
 
+#### Pushback, growing fixes and comments for the owner
+
+An agent that may merge its own PR must be stopped by the owner's question before anything else
+happens, or the question arrives after the merge. Draft status alone is not enough: a later step
+can mark a draft ready, so the `WIP: ` title is the signal every reader sees. It stays while you
+iterate and if you hand the PR back unresolved; drop it once the owner's point is settled, by a
+pushed change or by an answer they accept.
+
+Review fixes that add files, helpers, options or tests the finding did not need turn a small PR
+into a large one that nobody reviewed as a whole. Fix a finding by deleting or narrowing code
+where you can, never add a test or helper only to satisfy a nit, and ask before the next push
+whether to cut scope or split a follow-up.
+
+An agent replying on GitHub usually posts under the owner's account, so a reader cannot tell who
+wrote it. Open every such reply or comment with this, a blank line, then the reply:
+
+```markdown
+> [!NOTE]
+> **<model> responding on behalf of <owner>**
+```
+
+Use the model name the harness reports, or the harness name, never a guess. It does not go on PR
+bodies, commit messages, bot commands or text the owner asked you to post word for word.
+
+#### Old or inherited PRs
+
+A clean merge of the base does not prove the PR still belongs: the problem may have been solved
+another way since. `.claude/skills/modernize/` makes the agent pick MODERNIZE, REWORK or CLOSE
+before pushing, and updates by merge because the deny list refuses the force push a rebase needs.
+
 #### Before and after media
 
 Visible means a UI, a page, or output a person sees (an email, a notification, an alert). Use a
