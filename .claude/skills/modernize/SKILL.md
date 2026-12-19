@@ -47,13 +47,17 @@ the branch split, and answer:
   and stop. Never close it without the owner's permission.
 
 If a rebase is truly needed (a history the owner wants linear before merge), rebase locally,
-compare `git range-diff <old-base>..<old-head> <base>..HEAD`, and record the rebased commit's SHA
+compare `git range-diff <old-base>..<old-head> <base>..HEAD`, which skips merge commits, so
+also compare `git diff <old-base>...<old-head>` with `git diff <base>...HEAD` to catch a conflict
+resolution the old branch kept only in a merge commit. Record the rebased commit's SHA
 (`<new-head>`, from `git rev-parse HEAD`). Hold the PR (see Guardrails), then stop and hand the
 owner that comparison, the path of the worktree where you rebased, and an explicit command to run
 there. Name the SHA, never `HEAD`, so the command pushes the commit you verified wherever it runs,
 and use the remote and branch you verified are the PR's head repository and branch (on a fork
 they differ from your `origin`):
 `git push --force-with-lease=refs/heads/<branch>:<old-head> <head-remote> <new-head>:refs/heads/<branch>`.
+Tell the owner to confirm, just before running it, that the PR is still a draft with auto-merge
+off, and not to push if either changed.
 
 ## 3. Keep the original authors' credit
 
