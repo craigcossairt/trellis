@@ -15,6 +15,11 @@ Modernize the idea, not just the branch. A clean merge does not prove the PR sti
   `git push --force-with-lease`, which agents must not run; this template's
   `.claude/settings.json` deny list refuses the ordinary forms. When the repository
   squash-merges, a merge commit on the branch never reaches the base.
+- **Hold the PR before any push to it**, whatever the disposition, and before you hand the owner
+  a push to run. Read its state: if it is marked ready or has auto-merge on, turn auto-merge off
+  and convert it back to draft, because the push must not merge before the new head is reviewed.
+  If you lack permission to do either, stop and tell the owner instead of pushing. A push voids
+  any earlier review: the new head needs its own.
 
 ## 1. Check intent and drift
 
@@ -34,21 +39,21 @@ the branch split, and answer:
 - **MODERNIZE**: the goal and shape still fit. Merge `<base>` into the branch and resolve
   conflicts toward the newer invariants; if a conflict reveals a design clash, reassess. Check
   that the PR's own change survived by comparing `git diff <old-base>...<old-head>` with
-  `git diff <base>...HEAD`, read the final diff and run the affected checks. Before you push,
-  read the PR's state: if it is marked ready or has auto-merge on, turn auto-merge off and convert
-  it back to draft, because the push must not merge before the new head is reviewed. If you lack
-  permission to do either, stop and tell the owner instead of pushing. The push voids any earlier
-  review: the new head needs its own.
+  `git diff <base>...HEAD`, read the final diff and run the affected checks, then hold the PR
+  (see Guardrails) and push.
 - **REWORK**: the goal holds but the design no longer fits. Describe the smallest rewrite and stop
   before pushing unless rework was asked for.
 - **CLOSE**: superseded, obsolete or not worth the cost. Cite the PR or commit that superseded it
   and stop. Never close it without the owner's permission.
 
 If a rebase is truly needed (a history the owner wants linear before merge), rebase locally,
-compare `git range-diff <old-base>..<old-head> <base>..HEAD`, then stop and hand the owner that
-comparison and an explicit command to run themselves, with the remote and branch you verified
-are the PR's head repository and branch (on a fork they differ from your `origin`):
-`git push --force-with-lease=refs/heads/<branch>:<old-head> <head-remote> HEAD:refs/heads/<branch>`.
+compare `git range-diff <old-base>..<old-head> <base>..HEAD`, and record the rebased commit's SHA
+(`<new-head>`, from `git rev-parse HEAD`). Hold the PR (see Guardrails), then stop and hand the
+owner that comparison, the path of the worktree where you rebased, and an explicit command to run
+there. Name the SHA, never `HEAD`, so the command pushes the commit you verified wherever it runs,
+and use the remote and branch you verified are the PR's head repository and branch (on a fork
+they differ from your `origin`):
+`git push --force-with-lease=refs/heads/<branch>:<old-head> <head-remote> <new-head>:refs/heads/<branch>`.
 
 ## 3. Keep the original authors' credit
 
