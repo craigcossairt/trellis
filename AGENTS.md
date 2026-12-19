@@ -195,9 +195,8 @@ user level, never copied in. If you keep such a repo, name it on this line.
   review counts only for the head commit it read.
 - **Owner pushback puts a PR on hold.** Before you investigate, convert it to draft, put `WIP: `
   at the front of its title and turn auto-merge off; nobody marks a `WIP:` PR ready or merges it
-  until the point is resolved. If review fixes start to grow the PR, stop and ask the owner. A
-  comment you post for the owner opens with a `> [!NOTE]` naming the model. An old or inherited
-  PR goes through `.claude/skills/modernize/` first.
+  until the point is resolved. A comment you post for the owner opens with a `> [!NOTE]` naming
+  the model. An old or inherited PR goes through `.claude/skills/modernize/` first.
 - **Show the change: before and after on every PR with a visible change** (a UI, a page, or
   output a person sees). Capture *before* from the untouched tree before the first edit and
   *after* from the branch, on

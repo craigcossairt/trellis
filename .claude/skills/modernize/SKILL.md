@@ -11,9 +11,10 @@ Modernize the idea, not just the branch. A clean merge does not prove the PR sti
 
 - Work in a linked worktree (`.claude/commands/worktree.md`), never in the main checkout.
 - Do not merge, close or retarget the PR, and do not post comments, unless the owner asked.
-- **Update by merge, not rebase.** A rebased branch needs `git push --force-with-lease`, and this
-  template's `.claude/settings.json` deny list refuses every force push with no bypass. The PR
-  squash-merges, so a merge commit on the branch never reaches the base.
+- **Update by merge, not rebase, and never force-push.** A rebased branch needs
+  `git push --force-with-lease`, which agents must not run; this template's
+  `.claude/settings.json` deny list refuses the ordinary forms. When the repository
+  squash-merges, a merge commit on the branch never reaches the base.
 
 ## 1. Check intent and drift
 
@@ -33,8 +34,11 @@ the branch split, and answer:
 - **MODERNIZE**: the goal and shape still fit. Merge `<base>` into the branch and resolve
   conflicts toward the newer invariants; if a conflict reveals a design clash, reassess. Check
   that the PR's own change survived by comparing `git diff <old-base>...<old-head>` with
-  `git diff <base>...HEAD`, read the final diff, run the affected checks, then push. The push
-  voids any earlier review: the new head needs its own.
+  `git diff <base>...HEAD`, read the final diff and run the affected checks. Before you push,
+  read the PR's state: if it is marked ready or has auto-merge on, turn auto-merge off and convert
+  it back to draft, because the push must not merge before the new head is reviewed. If you lack
+  permission to do either, stop and tell the owner instead of pushing. The push voids any earlier
+  review: the new head needs its own.
 - **REWORK**: the goal holds but the design no longer fits. Describe the smallest rewrite and stop
   before pushing unless rework was asked for.
 - **CLOSE**: superseded, obsolete or not worth the cost. Cite the PR or commit that superseded it
@@ -42,7 +46,9 @@ the branch split, and answer:
 
 If a rebase is truly needed (a history the owner wants linear before merge), rebase locally,
 compare `git range-diff <old-base>..<old-head> <base>..HEAD`, then stop and hand the owner that
-comparison and the exact `git push --force-with-lease=<branch>:<old-head>` to run themselves.
+comparison and an explicit command to run themselves, with the remote and branch you verified
+are the PR's head repository and branch (on a fork they differ from your `origin`):
+`git push --force-with-lease=refs/heads/<branch>:<old-head> <head-remote> HEAD:refs/heads/<branch>`.
 
 ## 3. Keep the original authors' credit
 
