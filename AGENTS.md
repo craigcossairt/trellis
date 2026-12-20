@@ -193,6 +193,10 @@ user level, never copied in. If you keep such a repo, name it on this line.
   disputed finding goes to the owner, and the PR waits. A nit clears with a reasoned reply.
   Before calling a PR clean, read inline threads, review bodies AND plain top-level comments. A
   review counts only for the head commit it read.
+- **Owner pushback puts a PR on hold.** Before you investigate, convert it to draft, put `WIP: `
+  at the front of its title and turn auto-merge off; nobody marks a `WIP:` PR ready or merges it
+  until the point is settled; then drop the prefix (blocking findings stay open). A comment you
+  post for the owner opens with a `> [!NOTE]` naming the model, unless they gave its exact words. An old or inherited PR goes through `.claude/skills/modernize/` first.
 - **Show the change: before and after on every PR with a visible change** (a UI, a page, or
   output a person sees). Capture *before* from the untouched tree before the first edit and
   *after* from the branch, on
