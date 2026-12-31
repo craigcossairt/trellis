@@ -65,6 +65,7 @@ that will tread on this template if you install them, are in
 | [anydoc](https://github.com/firecrawl/anydoc) | Firecrawl | Recommended, documents to markdown |
 | [Longshot](https://github.com/craigcossairt/Longshot) | this template's author | Recommended, screenshots. Disclosed as the author's own tool where it is listed |
 | [T3 Code](https://github.com/pingdotgg/t3code) | pingdotgg | Recommended, runs several coding agents in one app |
+| [Bloodshot](https://github.com/anomalyco/bloodshot) | anomalyco | Listed but not tried, videos made from code |
 | [superpowers](https://github.com/obra/superpowers) | Jesse Vincent | Listed with a warning - its session-start instruction competes with this template's protocols |
 | [Google Stitch](https://stitch.google.com/) | Google | Recommended, first-draft visuals for people new to design |
 | [Paper](https://paper.design/) | Paper | Recommended, design and code as one artifact |
