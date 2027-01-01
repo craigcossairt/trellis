@@ -240,6 +240,19 @@ the point is to install it knowingly.
 | gbrain | `brain/` | Two project memories, neither aware of the other |
 | T3 Code | No skill or file by name. It adds its own orchestration instructions to each session it starts | Two sets of working rules in one session, and the agent choosing between them where they differ |
 
+## Bloodshot - whole videos made from code
+
+For an app trailer or a product film: you describe the scenes and your agent writes them as code,
+with 3D, 2D and sound in one tool, and exports a normal video file. MIT.
+
+**Listed, not recommended yet.** Unlike the rest of this page it has had no field use here: this
+entry comes from reading the project at v0.1.0 on 2026-12-31. Ready-made builds cover Apple Silicon
+Macs and, from v0.1.1, Linux (x86-64). Windows needs a build from source and has no preview
+window. The project promises no compatibility before 1.0, so an update can break a finished film.
+Note the version you used.
+
+Source: https://github.com/anomalyco/bloodshot
+
 ## How name collisions actually work
 
 Worth understanding once, because it lets you check any pack yourself.
